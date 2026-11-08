@@ -8,11 +8,21 @@ import './PrintPage.css';
 
 function PrintPage() {
   const [soldItems, setSoldItems] = useState([]);
+  const [userName, setUserName] = useState('Admin Toko');
   const navigate = useNavigate();
 
-  // Load recorded sold items using DAO on mount
+  // Load recorded sold items and current user profile on mount
   useEffect(() => {
     setSoldItems(soldItemDao.getAll());
+
+    try {
+      const storedUser = JSON.parse(localStorage.getItem('toko_user_profile') || '{}');
+      if (storedUser.name) {
+        setUserName(storedUser.name);
+      }
+    } catch (e) {
+      console.error('Failed to read user profile:', e);
+    }
   }, []);
 
   // Reset all recorded sold item transactions via DAO
@@ -157,7 +167,7 @@ function PrintPage() {
           <div className="signature-box">
             <p>Penanggung Jawab,</p>
             <div className="signature-space"></div>
-            <p>( .................................... )</p>
+            <p className="signature-name">( {userName} )</p>
           </div>
         </div>
       </div>

@@ -8,11 +8,12 @@ import './AddProduct.css';
 // Props:
 // - onClose: Callback to close the modal
 // - onProductAdded: Callback invoked with the newly created product
-function AddProduct({ onClose, onProductAdded }) {
+function AddProduct({ onClose, onProductAdded, customers = [] }) {
   // Local form state
   const [nama, setNama] = useState('');
   const [harga, setHarga] = useState('');
   const [stok, setStok] = useState('');
+  const [memberPrices, setMemberPrices] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -27,8 +28,8 @@ function AddProduct({ onClose, onProductAdded }) {
       return;
     }
 
-    if (!harga || Number(harga) < 0) {
-      setError('Price must be a valid positive number.');
+    if (harga === '' || !Number.isFinite(Number(harga)) || Number(harga) < 0) {
+      setError('Price must be a valid number greater than or equal to 0.');
       return;
     }
 
@@ -40,6 +41,12 @@ function AddProduct({ onClose, onProductAdded }) {
         nama: nama.trim(),
         harga: Number(harga),
         stok: stok !== '' ? Number(stok) : 0,
+        memberPrices: customers
+          .filter((customer) => memberPrices[customer.id] !== undefined && memberPrices[customer.id] !== '')
+          .map((customer) => ({
+            customerId: customer.id,
+            price: Number(memberPrices[customer.id]),
+          })),
       });
 
       // Notify parent to append product without a full page refresh
@@ -125,6 +132,40 @@ function AddProduct({ onClose, onProductAdded }) {
               />
             </div>
           </div>
+
+          {customers.length > 0 && (
+            <section className="member-price-form">
+              <div>
+                <h3 className="member-price-heading">Harga Member (Opsional)</h3>
+                <p className="member-price-help">
+                  Kosongkan jika member menggunakan harga reguler.
+                </p>
+              </div>
+              <div className="member-price-list">
+                {customers.map((customer) => (
+                  <label className="member-price-row" key={customer.id}>
+                    <span>{customer.name}</span>
+                    <div className="member-price-input">
+                      <span>Rp</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        className="form-input"
+                        value={memberPrices[customer.id] ?? ''}
+                        onChange={(e) => setMemberPrices((current) => ({
+                          ...current,
+                          [customer.id]: e.target.value,
+                        }))}
+                        placeholder="Harga reguler"
+                        disabled={submitting}
+                      />
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </section>
+          )}
 
           <div className="form-actions">
             <button

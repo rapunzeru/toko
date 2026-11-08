@@ -1,7 +1,95 @@
+// Pengguna sistem (Pegawai / Admin)
+model User {
+  id           Int           @id @default(autoincrement())
+  storeId      Int           // Bekerja di toko mana
+  store        Store         @relation(fields: [storeId], references: [id])
+  name         String
+  pin          String        // Sering pakai PIN 4-6 digit untuk cepat login di mesin kasir
+  role         Role          @default(CASHIER) 
+  transactions Transaction[] // Mencatat transaksi yang diproses kasir ini
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+}
+
+// Entitas Toko / Cabang (Untuk mendukung arsitektur Universal/Multi-tenant)
+model Store {
+  id           Int           @id @default(autoincrement())
+  name         String
+  address      String?
+  users        User[]
+  products     Product[]
+  customers    Customer[]
+  transactions Transaction[]
+}
+
+// Data Member / Pelanggan
+model Customer {
+  id           Int             @id @default(autoincrement())
+  storeId      Int
+  store        Store           @relation(fields: [storeId], references: [id])
+  name         String
+  phone        String?
+  prices       CustomerPrice[] // Harga khusus untuk member ini
+  transactions Transaction[]
+}
+
 model Product {
-  id        Int      @id @default(autoincrement())
-  nama      String
-  harga     Int
-  stok      Int      @default(0)
-  createdAt DateTime @default(now())
+  id             Int               @id @default(autoincrement())
+  storeId        Int
+  store          Store             @relation(fields: [storeId], references: [id])
+  sku            String            @unique // Untuk scan barcode
+  name           String
+  price          Int               // Harga standar / reguler
+  stock          Int
+  customerPrices CustomerPrice[]   // Daftar harga khusus untuk member tertentu
+  items          TransactionItem[]
+}
+
+// Model Harga Khusus per Pelanggan/Member
+model CustomerPrice {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  Int
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price      Int      // Harga khusus yang didapat customer ini untuk produk ini
+
+  @@unique([customerId, productId])
+}
+
+model Transaction {
+  id            Int               @id @default(autoincrement())
+  storeId       Int
+  store         Store             @relation(fields: [storeId], references: [id])
+  cashierId     Int
+  cashier       User              @relation(fields: [cashierId], references: [id]) // Siapa kasirnya
+  customerId    Int?              // Bisa null kalau pembeli umum (bukan member)
+  customer      Customer?         @relation(fields: [customerId], references: [id])
+  
+  totalAmount   Int
+  paymentMethod PaymentMethod
+  amountPaid    Int               // Uang yang diberikan (misal total 45rb, dibayar 50rb)
+  change        Int               // Kembalian (5rb)
+  createdAt     DateTime          @default(now())
+  
+  items         TransactionItem[]
+}
+
+enum PaymentMethod {
+  CASH
+  QRIS
+  DEBIT
+}
+
+model TransactionItem {
+  id            Int         @id @default(autoincrement())
+  transactionId Int
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  productId     Int
+  product       Product     @relation(fields: [productId], references: [id])
+  quantity      Int
+  price         Int         // Harga saat transaksi terjadi
 }

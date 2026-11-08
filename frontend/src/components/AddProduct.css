@@ -15,6 +15,8 @@
   border-radius: 12px;
   width: 100%;
   max-width: 420px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
   padding: 28px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
@@ -91,6 +93,102 @@
 .form-row {
   display: flex;
   gap: 14px;
+}
+
+.member-price-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #ecdff4;
+  border-radius: 8px;
+  background: #fcfaff;
+}
+
+.member-price-heading {
+  margin: 0 0 4px;
+  color: #6a3d82;
+  font-size: 0.9rem;
+}
+
+.member-price-help {
+  margin: 0;
+  color: #777;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.member-price-product {
+  margin: -12px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.member-price-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.member-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #444;
+  font-size: 0.84rem;
+}
+
+.member-price-input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #777;
+}
+
+.member-price-input .form-input {
+  width: 150px;
+}
+
+.member-price-error {
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid #f9d5d2;
+  border-radius: 6px;
+  background: #fdf0ef;
+  color: #c0392b;
+  font-size: 0.82rem;
+}
+
+.btn-member-status {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 6px;
+  border: 1px solid #d8c7e2;
+  background-color: #fbf8fe;
+  color: #6a3d82;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.btn-member-status:hover {
+  background-color: #f3e9fa;
+  border-color: #be9dd4;
+}
+
+.btn-member-status.active {
+  background-color: #6a3d82;
+  color: #ffffff;
+  border-color: #552d6b;
+  box-shadow: 0 2px 6px rgba(106, 61, 130, 0.2);
 }
 
 .form-actions {
