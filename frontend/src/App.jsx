@@ -232,39 +232,9 @@ function ProductList() {
                       <td className="table-cell cell-number">{index + 1}</td>
                       <td className="table-cell cell-name">{item.nama}</td>
                       <td className="table-cell cell-price">
-                        {isMemberMode ? (
-                          <div>
-                            <span className="strikethrough-price">
-                              Rp {item.harga.toLocaleString('id-ID')}
-                            </span>
-                            {item.memberPrices && item.memberPrices.length > 0 ? (
-                              <div style={{ marginTop: '3px' }}>
-                                {item.memberPrices.map((mp) => (
-                                  <div key={mp.customerId} style={{ color: '#6a3d82', fontWeight: '700', fontSize: '0.78rem' }}>
-                                    {mp.customerName.split(' ')[0]}: Rp {mp.price.toLocaleString('id-ID')}
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="member-price-badge" style={{ color: '#888' }}>
-                                Harga member belum diatur
-                              </span>
-                            )}
-                          </div>
-                        ) : (
                           <div>
                             Rp {item.harga.toLocaleString('id-ID')}
-                            {item.memberPrices && item.memberPrices.length > 0 ? (
-                              <span className="member-price-badge" style={{ color: '#777' }}>
-                                {item.memberPrices.map((mp) => `${mp.customerName.split(' ')[0]}: Rp ${mp.price.toLocaleString('id-ID')}`).join(' | ')}
-                              </span>
-                            ) : (
-                              <span className="member-price-badge" style={{ color: '#888' }}>
-                                Harga member belum diatur
-                              </span>
-                            )}
                           </div>
-                        )}
                       </td>
                       <td className="table-cell cell-stock">{item.stok} pcs</td>
                       <td className="table-cell cell-action">
